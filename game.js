@@ -188,15 +188,27 @@ function drawShuttle() {
     ctx.stroke();
 }
 
+
 const keys = {};
 
 document.addEventListener("keydown", function(event) {
+
     keys[event.key] = true;
+
+    if ([
+        "ArrowUp",
+        "ArrowDown",
+        "ArrowLeft",
+        "ArrowRight"
+    ].includes(event.key)) {
+        event.preventDefault();
+    }
 });
 
 document.addEventListener("keyup", function(event) {
     keys[event.key] = false;
 });
+
 
 // Shuttle movement settings
 const shuttleSpeed = 5;
@@ -237,6 +249,22 @@ function moveShuttle() {
         shuttle.y = 385 - shuttle.height;
     }
 }
+
+// Continuous game loop
+function gameLoop() {
+
+    if (!gameStarted || gameOver) {
+        return;
+    }
+
+    moveShuttle();
+
+    drawGame();
+
+    requestAnimationFrame(gameLoop);
+}
+
+
 // Draw game screen
 function drawGame() {
     drawBackground();
@@ -249,15 +277,18 @@ function drawGame() {
 const startButton = document.getElementById("startBtn");
 
 startButton.addEventListener("click", function() {
+
+    if (gameStarted) {
+        return;
+    }
+
     gameStarted = true;
     gameOver = false;
 
     document.getElementById("message").textContent =
-        "Welcome to the Tapestry Weaving Loft!";
-    
-    drawGame();
-    moveShuttle();
-    drawGame();
+        "Use Arrow Keys or WASD to move the shuttle!";
+
+    gameLoop();
 });
 
 // Restart button
