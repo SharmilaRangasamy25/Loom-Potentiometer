@@ -416,6 +416,45 @@ function drawVoltage() {
     );
 }
 
+// Required voltage targets
+const targetVoltageA = 8;
+const targetVoltageB = 4;
+
+// Check voltage accuracy
+function checkVoltage() {
+
+    updateVoltage();
+
+    const message = document.getElementById("message");
+
+    const differenceA = Math.abs(
+        motorA.voltage - targetVoltageA
+    );
+
+    const differenceB = Math.abs(
+        motorB.voltage - targetVoltageB
+    );
+
+    if (differenceA <= 0.5 && differenceB <= 0.5) {
+
+        message.textContent =
+            "Perfect! Both motors have correct voltage!";
+
+        message.style.color = "#39d98a";
+
+        return true;
+
+    } else {
+
+        message.textContent =
+            "Adjust the wiper! Motor A: 8V, Motor B: 4V";
+
+        message.style.color = "#ffcc66";
+
+        return false;
+    }
+}
+
 const keys = {};
 
 document.addEventListener("keydown", function(event) {
@@ -606,3 +645,14 @@ restartButton.addEventListener("click", function() {
 
 // Initial screen
 drawGame();
+const checkButton = document.getElementById("checkBtn");
+
+checkButton.addEventListener("click", function() {
+
+    if (!gameStarted || gameOver) {
+        return;
+    }
+
+    checkVoltage();
+
+});
