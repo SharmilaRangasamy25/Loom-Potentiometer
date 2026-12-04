@@ -238,6 +238,24 @@ function drawTangledThreads() {
     }
 }
 
+function checkThreadCollision() {
+    if (currentLevel !== 2 || gameOver) return;
+
+    tangledThreads.forEach(function(thread) {
+        const collision =
+            shuttle.x < thread.x + thread.width &&
+            shuttle.x + shuttle.width > thread.x &&
+            shuttle.y < thread.y + thread.height &&
+            shuttle.y + shuttle.height > thread.y;
+
+        if (collision) {
+            gameOver = true;
+            document.getElementById("message").textContent =
+                "Game Over! Shuttle touched a tangled thread. Press RESTART.";
+        }
+    });
+}
+
 // Weaving shuttle properties
 const shuttle = {
     x: 400,
@@ -693,7 +711,7 @@ function gameLoop() {
     }
 
     moveShuttle();
-
+    checkThreadCollision();
     drawGame();
 
     requestAnimationFrame(gameLoop);
