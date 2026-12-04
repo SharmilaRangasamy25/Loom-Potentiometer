@@ -302,6 +302,76 @@ function drawWiper() {
     ctx.fillText("WIPER", wiper.x, 405);
 }
 
+// Twin motor properties
+const motorA = {
+    x: 300,
+    y: 125,
+    width: 110,
+    height: 65,
+    voltage: 0
+};
+
+const motorB = {
+    x: 490,
+    y: 125,
+    width: 110,
+    height: 65,
+    voltage: 0
+};
+
+// Draw one motor
+function drawMotor(motor, name, color) {
+
+    // Motor body
+    ctx.fillStyle = color;
+    ctx.fillRect(
+        motor.x,
+        motor.y,
+        motor.width,
+        motor.height
+    );
+
+    // Motor border
+    ctx.strokeStyle = "#42251b";
+    ctx.lineWidth = 3;
+    ctx.strokeRect(
+        motor.x,
+        motor.y,
+        motor.width,
+        motor.height
+    );
+
+    // Motor center
+    ctx.fillStyle = "#f8e6c5";
+    ctx.beginPath();
+    ctx.arc(
+        motor.x + motor.width / 2,
+        motor.y + motor.height / 2,
+        15,
+        0,
+        Math.PI * 2
+    );
+    ctx.fill();
+
+    // Motor label
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "bold 16px Arial";
+    ctx.textAlign = "center";
+    ctx.fillText(
+        name,
+        motor.x + motor.width / 2,
+        motor.y - 10
+    );
+}
+
+// Draw both motors
+function drawMotors() {
+
+    drawMotor(motorA, "MOTOR A", "#b94b4b");
+
+    drawMotor(motorB, "MOTOR B", "#347eaa");
+}
+
 const keys = {};
 
 document.addEventListener("keydown", function(event) {
@@ -443,6 +513,7 @@ function gameLoop() {
 function drawGame() {
     drawBackground();
     drawTitle();
+    drawMotors();
     drawLoom();
     drawPotentiometer();
     drawWiper();
