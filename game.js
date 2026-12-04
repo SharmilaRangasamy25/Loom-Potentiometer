@@ -202,6 +202,25 @@ function drawBarriers() {
     }
 }
 
+function updateBarriers() {
+    if (currentLevel !== 2) return;
+
+    const now = Date.now();
+
+    if (now - lastBarrierChange >= 1000) {
+        barrierColorIndex =
+            (barrierColorIndex + 1) % barrierColors.length;
+
+        barriers.forEach(function(barrier, index) {
+            barrier.color = barrierColors[
+                (barrierColorIndex + index) % barrierColors.length
+            ];
+        });
+
+        lastBarrierChange = now;
+    }
+}
+
 // Weaving shuttle properties
 const shuttle = {
     x: 400,
@@ -259,6 +278,10 @@ const barriers = [
     { x: 400, y: 280, width: 90, height: 15, color: "#f59e0b" },
     { x: 550, y: 180, width: 90, height: 15, color: "cyan" }
 ];
+
+const barrierColors = ["red", "#f59e0b", "cyan"];
+let barrierColorIndex = 0;
+let lastBarrierChange = 0;
 
 // Draw two-node potentiometer
 function drawPotentiometer() {
@@ -660,6 +683,7 @@ function drawGame() {
     drawLevel2Layout();
     drawLevel2Nodes();
     drawBarriers();
+    updateBarriers();
     drawTitle();
     updateVoltage();
     drawMotors();
