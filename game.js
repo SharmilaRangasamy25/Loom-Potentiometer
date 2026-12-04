@@ -148,6 +148,31 @@ function drawLoom() {
     ctx.fillText("TAPESTRY LOOM", 450, 430);
 }
 
+function drawLevel2Layout() {
+    if (currentLevel === 2) {
+        ctx.fillStyle = "#5b3a29";
+        ctx.fillRect(200, 90, 500, 300);
+
+        ctx.strokeStyle = "#facc15";
+        ctx.lineWidth = 4;
+        ctx.strokeRect(200, 90, 500, 300);
+
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "bold 20px Arial";
+        ctx.fillText("LEVEL 2 - ADVANCED LOOM", 330, 115);
+
+        ctx.fillStyle = "#38bdf8";
+        ctx.fillRect(230, 150, 440, 12);
+
+        ctx.fillStyle = "#facc15";
+        ctx.fillRect(230, 250, 440, 12);
+
+        ctx.fillStyle = "#fb7185";
+        ctx.fillRect(230, 350, 440, 12);
+    }
+}
+
+
 // Weaving shuttle properties
 const shuttle = {
     x: 400,
@@ -595,6 +620,7 @@ function gameLoop() {
 // Draw game screen
 function drawGame() {
     drawBackground();
+    drawLevel2Layout();
     drawTitle();
     updateVoltage();
     drawMotors();
