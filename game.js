@@ -221,6 +221,23 @@ function updateBarriers() {
     }
 }
 
+function drawTangledThreads() {
+    if (currentLevel === 2) {
+        tangledThreads.forEach(function(thread) {
+            ctx.strokeStyle = "#3b1725";
+            ctx.lineWidth = 5;
+
+            ctx.beginPath();
+            ctx.moveTo(thread.x, thread.y);
+            ctx.lineTo(
+                thread.x + thread.width,
+                thread.y + thread.height
+            );
+            ctx.stroke();
+        });
+    }
+}
+
 // Weaving shuttle properties
 const shuttle = {
     x: 400,
@@ -282,6 +299,12 @@ const barriers = [
 const barrierColors = ["red", "#f59e0b", "cyan"];
 let barrierColorIndex = 0;
 let lastBarrierChange = 0;
+
+const tangledThreads = [
+    { x: 320, y: 210, width: 100, height: 8 },
+    { x: 470, y: 320, width: 120, height: 8 },
+    { x: 580, y: 230, width: 8, height: 90 }
+];
 
 // Draw two-node potentiometer
 function drawPotentiometer() {
@@ -684,6 +707,7 @@ function drawGame() {
     drawLevel2Nodes();
     drawBarriers();
     updateBarriers();
+    drawTangledThreads();
     drawTitle();
     updateVoltage();
     drawMotors();
