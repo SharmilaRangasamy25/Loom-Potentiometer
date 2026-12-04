@@ -420,6 +420,12 @@ function drawVoltage() {
 const targetVoltageA = 8;
 const targetVoltageB = 4;
 
+const level1Objective = {
+    voltageA: 8,
+    voltageB: 4,
+    completed: false
+};
+
 // Check voltage accuracy
 function checkVoltage() {
 
@@ -619,6 +625,8 @@ startButton.addEventListener("click", function() {
 
     document.getElementById("message").textContent =
         "Use Arrow Keys or WASD to move the shuttle!";
+    
+    showLevel1Objective();    
 
     gameLoop();
 });
@@ -656,3 +664,9 @@ checkButton.addEventListener("click", function() {
     checkVoltage();
 
 });
+function showLevel1Objective() {
+    if (currentLevel === 1) {
+        document.getElementById("message").textContent =
+            "Level 1: Adjust the wiper to get Motor A = 8V and Motor B = 4V!";
+    }
+}
