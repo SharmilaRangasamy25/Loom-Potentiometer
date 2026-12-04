@@ -372,6 +372,50 @@ function drawMotors() {
     drawMotor(motorB, "MOTOR B", "#347eaa");
 }
 
+// Calculate voltage distribution
+function updateVoltage() {
+
+    let position = (wiper.x - potentiometer.nodeA) /
+        (potentiometer.nodeB - potentiometer.nodeA);
+
+    // Keep position between 0 and 1
+    position = Math.max(0, Math.min(1, position));
+
+    // Divide total voltage between motors
+    motorA.voltage = (1 - position) * 12;
+    motorB.voltage = position * 12;
+}
+
+// Display motor voltage
+function drawVoltage() {
+
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "bold 17px Arial";
+    ctx.textAlign = "center";
+
+    ctx.fillText(
+        "Voltage: " + motorA.voltage.toFixed(1) + " V",
+        motorA.x + motorA.width / 2,
+        215
+    );
+
+    ctx.fillText(
+        "Voltage: " + motorB.voltage.toFixed(1) + " V",
+        motorB.x + motorB.width / 2,
+        215
+    );
+
+    // Total voltage
+    ctx.fillStyle = "#56334f";
+    ctx.font = "bold 15px Arial";
+
+    ctx.fillText(
+        "Total Voltage: 12 V",
+        450,
+        250
+    );
+}
+
 const keys = {};
 
 document.addEventListener("keydown", function(event) {
@@ -513,7 +557,9 @@ function gameLoop() {
 function drawGame() {
     drawBackground();
     drawTitle();
+    updateVoltage();
     drawMotors();
+    drawVoltage();
     drawLoom();
     drawPotentiometer();
     drawWiper();
