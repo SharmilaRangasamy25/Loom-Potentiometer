@@ -139,9 +139,11 @@ function drawLevel2Layout() {
     ctx.lineWidth = 4;
     ctx.strokeRect(200, 90, 500, 300);
 
+    // Level heading
     ctx.fillStyle = "#ffffff";
-    ctx.font = "bold 20px Arial";
-    ctx.fillText("LEVEL 2 - ADVANCED LOOM", 450, 115);
+    ctx.font = "bold 16px Arial";
+    ctx.textAlign = "center";
+    ctx.fillText("LEVEL 2 - ADVANCED LOOM", 450, 95);
 
     ctx.fillStyle = "#38bdf8";
     ctx.fillRect(230, 150, 440, 12);
@@ -159,14 +161,18 @@ function drawLevel2Nodes() {
     level2Nodes.forEach(function(nodeX, index) {
         ctx.beginPath();
         ctx.arc(nodeX, 335, 9, 0, Math.PI * 2);
+
         ctx.fillStyle = "#38bdf8";
         ctx.fill();
 
         ctx.fillStyle = "#ffffff";
         ctx.font = "12px Arial";
-        ctx.fillText("Node " + (index + 1), nodeX, 315);
+        ctx.textAlign = "center";
+
+        ctx.fillText("Node " + (index + 1), nodeX, 290);
     });
 }
+
 
 function drawBarriers() {
     if (currentLevel !== 2) return;
