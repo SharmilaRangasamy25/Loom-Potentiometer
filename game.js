@@ -172,6 +172,21 @@ function drawLevel2Layout() {
     }
 }
 
+function drawLevel2Nodes() {
+    if (currentLevel === 2) {
+        level2Nodes.forEach(function(nodeX, index) {
+            ctx.beginPath();
+            ctx.arc(nodeX, 335, 9, 0, Math.PI * 2);
+
+            ctx.fillStyle = "#38bdf8";
+            ctx.fill();
+
+            ctx.fillStyle = "#ffffff";
+            ctx.font = "12px Arial";
+            ctx.fillText("Node " + (index + 1), nodeX - 22, 315);
+        });
+    }
+}
 
 // Weaving shuttle properties
 const shuttle = {
@@ -222,6 +237,8 @@ const potentiometer = {
     nodeA: 270,
     nodeB: 630
 };
+
+const level2Nodes = [270, 360, 450, 540, 630];
 
 // Draw two-node potentiometer
 function drawPotentiometer() {
@@ -621,6 +638,7 @@ function gameLoop() {
 function drawGame() {
     drawBackground();
     drawLevel2Layout();
+    drawLevel2Nodes();
     drawTitle();
     updateVoltage();
     drawMotors();
