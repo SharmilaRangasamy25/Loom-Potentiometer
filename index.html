@@ -3,7 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Loom Potentiometer</title>
+
+    <title>Loom Potentiometer Game</title>
+
     <link rel="stylesheet" href="style.css">
 </head>
 
@@ -11,20 +13,24 @@
 
     <div class="game-container">
 
-        <h1>LOOM POTENTIOMETER</h1>
-
-        <p class="subtitle">
-            Control Voltage - Master the Loom
-        </p>
+        <header>
+            <h1>LOOM POTENTIOMETER</h1>
+            <p class="subtitle">
+                Control Voltage - Master the Loom
+            </p>
+        </header>
 
         <div class="game-info">
-            <span>Level: <span id="level">1</span></span>
-            <span>Score: <span id="score">0</span></span>
-            <span>Time: <span id="timer">120</span></span>
+            <div>Level: <span id="level">1</span></div>
+            <div>Score: <span id="score">0</span></div>
+            <div>Time: <span id="timer">120</span>s</div>
         </div>
 
-        <canvas id="gameCanvas" width="900" height="500">
-        </canvas>
+        <main>
+            <canvas id="gameCanvas" width="900" height="500">
+                Your browser does not support HTML Canvas.
+            </canvas>
+        </main>
 
         <div class="controls">
             <button id="startBtn">START GAME</button>
@@ -33,9 +39,16 @@
 
         <button id="checkBtn">CHECK VOLTAGE</button>
 
-        <p id="message">
+        <p id="message" aria-live="polite">
             Press START GAME to begin weaving!
         </p>
+
+        <section class="instructions">
+            <h2>HOW TO PLAY</h2>
+            <p>Use Arrow Keys or WASD to move the shuttle.</p>
+            <p>Use J and L keys to adjust the potentiometer wiper.</p>
+            <p>Adjust voltage and avoid barriers and tangled threads.</p>
+        </section>
 
     </div>
 

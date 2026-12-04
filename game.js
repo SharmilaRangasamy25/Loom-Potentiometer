@@ -6,370 +6,204 @@ const ctx = canvas.getContext("2d");
 const gameWidth = canvas.width;
 const gameHeight = canvas.height;
 
-// GAME STATE
+// HTML elements
+const levelElement = document.getElementById("level");
+const scoreElement = document.getElementById("score");
+const timerElement = document.getElementById("timer");
+const messageElement = document.getElementById("message");
+
+const startButton = document.getElementById("startBtn");
+const restartButton = document.getElementById("restartBtn");
+const checkButton = document.getElementById("checkBtn");
+
+// Game variables
 let gameStarted = false;
 let gameOver = false;
+let gameWon = false;
+
 let score = 0;
 let currentLevel = 1;
 let timeLeft = 120;
 
-// BACKGROUND
-function drawBackground() {
-    ctx.fillStyle = "#e9c99b";
-    ctx.fillRect(0, 0, gameWidth, gameHeight);
+let lastTimeUpdate = 0;
+let animationId = null;
 
-    ctx.fillStyle = "#9b6240";
-    ctx.fillRect(0, 440, gameWidth, 60);
+// Keyboard controls
+const keys = {};
 
-    ctx.strokeStyle = "#75452f";
-    ctx.lineWidth = 3;
-
-    for (let x = 0; x < gameWidth; x += 100) {
-        ctx.beginPath();
-        ctx.moveTo(x, 440);
-        ctx.lineTo(x, 500);
-        ctx.stroke();
-    }
-
-    ctx.fillStyle = "#75445d";
-    ctx.fillRect(20, 100, 100, 280);
-
-    const colors = ["#d94b4b", "#e6a23c", "#39a9a1", "#7545a5"];
-
-    for (let i = 0; i < 8; i++) {
-        ctx.strokeStyle = colors[i % colors.length];
-        ctx.lineWidth = 5;
-        ctx.beginPath();
-        ctx.moveTo(30 + i * 11, 110);
-        ctx.lineTo(30 + i * 11, 370);
-        ctx.stroke();
-    }
-
-    ctx.fillStyle = "#75445d";
-    ctx.fillRect(780, 100, 100, 280);
-
-    ctx.fillStyle = "#8ac6cf";
-    ctx.fillRect(350, 80, 200, 100);
-
-    ctx.strokeStyle = "#75452f";
-    ctx.lineWidth = 8;
-    ctx.strokeRect(350, 80, 200, 100);
-
-    ctx.beginPath();
-    ctx.moveTo(450, 80);
-    ctx.lineTo(450, 180);
-    ctx.moveTo(350, 130);
-    ctx.lineTo(550, 130);
-    ctx.stroke();
-}
-
-// TITLE
-function drawTitle() {
-    ctx.fillStyle = "#56334f";
-    ctx.font = "bold 30px Arial";
-    ctx.textAlign = "center";
-    ctx.fillText("LOOM POTENTIOMETER", 450, 45);
-}
-
-// LOOM
-function drawLoom() {
-    ctx.fillStyle = "#75452f";
-    ctx.fillRect(180, 200, 540, 25);
-    ctx.fillRect(180, 385, 540, 25);
-    ctx.fillRect(180, 200, 20, 210);
-    ctx.fillRect(700, 200, 20, 210);
-
-    const threadColors = [
-        "#d94b4b",
-        "#e6a23c",
-        "#39a9a1",
-        "#7545a5",
-        "#f1d15a"
-    ];
-
-    for (let i = 0; i < 25; i++) {
-        ctx.strokeStyle = threadColors[i % 5];
-        ctx.lineWidth = 3;
-        ctx.beginPath();
-        ctx.moveTo(210 + i * 20, 225);
-        ctx.lineTo(210 + i * 20, 385);
-        ctx.stroke();
-    }
-
-    for (let i = 0; i < 10; i++) {
-        ctx.strokeStyle = "#b56d43";
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.moveTo(200, 240 + i * 15);
-        ctx.lineTo(700, 240 + i * 15);
-        ctx.stroke();
-    }
-
-    ctx.fillStyle = "#ffffff";
-    ctx.font = "bold 16px Arial";
-    ctx.fillText("TAPESTRY LOOM", 450, 430);
-}
-
-// LEVEL 2 OBJECTS
-const level2Nodes = [270, 360, 450, 540, 630];
-
-const barriers = [
-    { x: 250, y: 180, width: 90, height: 15, color: "red" },
-    { x: 400, y: 280, width: 90, height: 15, color: "#f59e0b" },
-    { x: 550, y: 180, width: 90, height: 15, color: "cyan" }
-];
-
-const barrierColors = ["red", "#f59e0b", "cyan"];
-let barrierColorIndex = 0;
-let lastBarrierChange = 0;
-
-const tangledThreads = [
-    { x: 320, y: 210, width: 100, height: 8 },
-    { x: 470, y: 320, width: 120, height: 8 },
-    { x: 580, y: 230, width: 8, height: 90 }
-];
-
-function drawLevel2Layout() {
-    if (currentLevel !== 2) return;
-
-    ctx.fillStyle = "#5b3a29";
-    ctx.fillRect(200, 90, 500, 300);
-
-    ctx.strokeStyle = "#facc15";
-    ctx.lineWidth = 4;
-    ctx.strokeRect(200, 90, 500, 300);
-
-    // Level heading
-    ctx.fillStyle = "#ffffff";
-    ctx.font = "bold 16px Arial";
-    ctx.textAlign = "center";
-    ctx.fillText("LEVEL 2 - ADVANCED LOOM", 450, 95);
-
-    ctx.fillStyle = "#38bdf8";
-    ctx.fillRect(230, 150, 440, 12);
-
-    ctx.fillStyle = "#facc15";
-    ctx.fillRect(230, 250, 440, 12);
-
-    ctx.fillStyle = "#fb7185";
-    ctx.fillRect(230, 350, 440, 12);
-}
-
-function drawLevel2Nodes() {
-    if (currentLevel !== 2) return;
-
-    level2Nodes.forEach(function(nodeX, index) {
-        ctx.beginPath();
-        ctx.arc(nodeX, 335, 9, 0, Math.PI * 2);
-
-        ctx.fillStyle = "#38bdf8";
-        ctx.fill();
-
-        ctx.fillStyle = "#ffffff";
-        ctx.font = "12px Arial";
-        ctx.textAlign = "center";
-
-        ctx.fillText("Node " + (index + 1), nodeX, 290);
-    });
-}
-
-
-function drawBarriers() {
-    if (currentLevel !== 2) return;
-
-    barriers.forEach(function(barrier) {
-        ctx.fillStyle = barrier.color;
-        ctx.fillRect(
-            barrier.x,
-            barrier.y,
-            barrier.width,
-            barrier.height
-        );
-    });
-}
-
-function updateBarriers() {
-    if (currentLevel !== 2) return;
-
-    const now = Date.now();
-
-    if (now - lastBarrierChange >= 1000) {
-        barrierColorIndex =
-            (barrierColorIndex + 1) % barrierColors.length;
-
-        barriers.forEach(function(barrier, index) {
-            barrier.color =
-                barrierColors[(barrierColorIndex + index) % 3];
-        });
-
-        lastBarrierChange = now;
-    }
-}
-
-function drawTangledThreads() {
-    if (currentLevel !== 2) return;
-
-    tangledThreads.forEach(function(thread) {
-        ctx.strokeStyle = "#3b1725";
-        ctx.lineWidth = 5;
-        ctx.beginPath();
-        ctx.moveTo(thread.x, thread.y);
-        ctx.lineTo(
-            thread.x + thread.width,
-            thread.y + thread.height
-        );
-        ctx.stroke();
-    });
-}
-
-// SHUTTLE
-const shuttle = {
-    x: 400,
-    y: 295,
-    width: 65,
-    height: 22,
-    color: "#8b4513"
-};
-
-function drawShuttle() {
-    ctx.fillStyle = shuttle.color;
-
-    ctx.beginPath();
-    ctx.moveTo(shuttle.x, shuttle.y + 11);
-    ctx.lineTo(shuttle.x + 12, shuttle.y);
-    ctx.lineTo(shuttle.x + 53, shuttle.y);
-    ctx.lineTo(shuttle.x + 65, shuttle.y + 11);
-    ctx.lineTo(shuttle.x + 53, shuttle.y + 22);
-    ctx.lineTo(shuttle.x + 12, shuttle.y + 22);
-    ctx.closePath();
-    ctx.fill();
-
-    ctx.fillStyle = "#ffd27d";
-    ctx.fillRect(shuttle.x + 20, shuttle.y + 7, 25, 8);
-
-    ctx.strokeStyle = "#42251b";
-    ctx.lineWidth = 2;
-    ctx.stroke();
-}
-
-// POTENTIOMETER
+// Potentiometer
 const potentiometer = {
-    x: 270,
-    y: 335,
-    width: 360,
-    height: 18,
     nodeA: 270,
     nodeB: 630
 };
 
-function drawPotentiometer() {
-    ctx.fillStyle = "#4a3b32";
-    ctx.fillRect(270, 335, 360, 18);
-
-    ctx.fillStyle = "#d6a45b";
-    ctx.fillRect(275, 340, 350, 8);
-
-    ctx.fillStyle = "#e74c3c";
-    ctx.beginPath();
-    ctx.arc(270, 344, 10, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.fillStyle = "#3498db";
-    ctx.beginPath();
-    ctx.arc(630, 344, 10, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.fillStyle = "#ffffff";
-    ctx.font = "bold 14px Arial";
-    ctx.fillText("NODE A", 270, 325);
-    ctx.fillText("NODE B", 630, 325);
-
-    ctx.fillStyle = "#56334f";
-    ctx.fillText("TWO-NODE POTENTIOMETER", 450, 380);
-}
-
-// WIPER
 const wiper = {
     x: 450,
     y: 344,
-    width: 24,
-    height: 35,
-    speed: 2
+    speed: 3
 };
 
-function drawWiper() {
-    ctx.fillStyle = "#333333";
-    ctx.fillRect(wiper.x - 3, wiper.y - 18, 6, 22);
-
-    ctx.fillStyle = "#f1c40f";
-    ctx.fillRect(
-        wiper.x - wiper.width / 2,
-        wiper.y,
-        wiper.width,
-        wiper.height
-    );
-
-    ctx.strokeStyle = "#56334f";
-    ctx.lineWidth = 2;
-    ctx.strokeRect(
-        wiper.x - wiper.width / 2,
-        wiper.y,
-        wiper.width,
-        wiper.height
-    );
-
-    ctx.fillStyle = "#56334f";
-    ctx.font = "bold 13px Arial";
-    ctx.fillText("WIPER", wiper.x, 405);
-}
-
-// MOTORS
+// Motor voltage
 const motorA = {
-    x: 300,
-    y: 125,
-    width: 110,
-    height: 65,
-    voltage: 0
+    voltage: 6
 };
 
 const motorB = {
-    x: 490,
-    y: 125,
-    width: 110,
-    height: 65,
-    voltage: 0
+    voltage: 6
 };
 
-function drawMotor(motor, name, color) {
+const targetVoltageA = 8;
+const targetVoltageB = 4;
+
+// Shuttle
+const shuttle = {
+    x: 80,
+    y: 250,
+    width: 28,
+    height: 24,
+    speed: 4
+};
+
+// Level 2 nodes
+const nodes = [
+    { x: 200, y: 100, collected: false },
+    { x: 400, y: 100, collected: false },
+    { x: 700, y: 100, collected: false },
+    { x: 250, y: 420, collected: false },
+    { x: 700, y: 420, collected: false }
+];
+
+// Barriers
+const barriers = [
+    { x: 300, y: 175, width: 180, height: 20 },
+    { x: 550, y: 280, width: 200, height: 20 },
+    { x: 100, y: 320, width: 150, height: 20 }
+];
+
+// Tangled threads
+const tangledThreads = [
+    { x: 500, y: 70, width: 35, height: 75 },
+    { x: 350, y: 350, width: 70, height: 35 },
+    { x: 780, y: 200, width: 35, height: 65 }
+];
+
+// ----------------------------------
+// BACKGROUND
+// ----------------------------------
+
+function drawBackground() {
+    ctx.fillStyle = "#e9c99b";
+    ctx.fillRect(0, 0, gameWidth, gameHeight);
+
+    ctx.strokeStyle = "rgba(120, 75, 35, 0.15)";
+    ctx.lineWidth = 1;
+
+    for (let x = 0; x < gameWidth; x += 30) {
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, gameHeight);
+        ctx.stroke();
+    }
+
+    for (let y = 0; y < gameHeight; y += 30) {
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(gameWidth, y);
+        ctx.stroke();
+    }
+}
+
+// ----------------------------------
+// TEXT
+// ----------------------------------
+
+function drawText(text, x, y, size, color) {
     ctx.fillStyle = color;
-    ctx.fillRect(motor.x, motor.y, motor.width, motor.height);
+    ctx.font = `bold ${size}px Arial`;
+    ctx.textAlign = "center";
+    ctx.fillText(text, x, y);
+}
 
-    ctx.strokeStyle = "#42251b";
-    ctx.lineWidth = 3;
-    ctx.strokeRect(motor.x, motor.y, motor.width, motor.height);
+// ----------------------------------
+// LEVEL 1 - POTENTIOMETER
+// ----------------------------------
 
-    ctx.fillStyle = "#f8e6c5";
+function drawLevelOne() {
+    drawBackground();
+
+    drawText("LEVEL 1 - CONTROL VOLTAGE", 450, 45, 24, "#593b2d");
+
+    // Loom
+    ctx.fillStyle = "#81512f";
+    ctx.fillRect(150, 100, 600, 12);
+    ctx.fillRect(150, 380, 600, 12);
+
+    ctx.fillStyle = "#a66c3d";
+    ctx.fillRect(150, 100, 18, 292);
+    ctx.fillRect(732, 100, 18, 292);
+
+    // Threads
+    ctx.strokeStyle = "#8b5e3c";
+    ctx.lineWidth = 2;
+
+    for (let x = 180; x <= 720; x += 20) {
+        ctx.beginPath();
+        ctx.moveTo(x, 112);
+        ctx.lineTo(x, 380);
+        ctx.stroke();
+    }
+
+    // Potentiometer line
+    ctx.strokeStyle = "#3d3430";
+    ctx.lineWidth = 8;
+
     ctx.beginPath();
-    ctx.arc(
-        motor.x + motor.width / 2,
-        motor.y + motor.height / 2,
-        15,
-        0,
-        Math.PI * 2
-    );
+    ctx.moveTo(potentiometer.nodeA, 344);
+    ctx.lineTo(potentiometer.nodeB, 344);
+    ctx.stroke();
+
+    // Node A
+    ctx.fillStyle = "#d94b3d";
+    ctx.beginPath();
+    ctx.arc(potentiometer.nodeA, 344, 13, 0, Math.PI * 2);
     ctx.fill();
 
-    ctx.fillStyle = "#ffffff";
-    ctx.font = "bold 16px Arial";
-    ctx.fillText(name, motor.x + motor.width / 2, motor.y - 10);
+    drawText("A", potentiometer.nodeA, 320, 18, "#593b2d");
+
+    // Node B
+    ctx.fillStyle = "#3278c5";
+    ctx.beginPath();
+    ctx.arc(potentiometer.nodeB, 344, 13, 0, Math.PI * 2);
+    ctx.fill();
+
+    drawText("B", potentiometer.nodeB, 320, 18, "#593b2d");
+
+    // Wiper
+    ctx.fillStyle = "#242424";
+    ctx.beginPath();
+    ctx.arc(wiper.x, wiper.y, 17, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.strokeStyle = "#ffffff";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(wiper.x, wiper.y + 15);
+    ctx.lineTo(wiper.x, 344);
+    ctx.stroke();
+
+    drawText("WIPER", wiper.x, 290, 14, "#593b2d");
+
+    // Voltage display
+    drawVoltage();
+
+    drawText("Press J and L to adjust the wiper", 450, 450, 17, "#593b2d");
+    drawText("Target: A = 8V     B = 4V", 450, 480, 18, "#593b2d");
 }
 
-function drawMotors() {
-    drawMotor(motorA, "MOTOR A", "#b94b4b");
-    drawMotor(motorB, "MOTOR B", "#347eaa");
-}
-
+// ----------------------------------
 // VOLTAGE CALCULATION
+// ----------------------------------
+
 function updateVoltage() {
     let position =
         (wiper.x - potentiometer.nodeA) /
@@ -382,92 +216,159 @@ function updateVoltage() {
 }
 
 function drawVoltage() {
-    ctx.fillStyle = "#ffffff";
-    ctx.font = "bold 17px Arial";
-
-    ctx.fillText(
-        "Voltage: " + motorA.voltage.toFixed(1) + " V",
-        355,
-        215
-    );
-
-    ctx.fillText(
-        "Voltage: " + motorB.voltage.toFixed(1) + " V",
-        545,
-        215
-    );
-
-    ctx.fillStyle = "#56334f";
-    ctx.font = "bold 15px Arial";
-    ctx.fillText("Total Voltage: 12 V", 450, 250);
-}
-
-// TARGET VOLTAGE
-const targetVoltageA = 8;
-const targetVoltageB = 4;
-
-const level1Objective = {
-    voltageA: 8,
-    voltageB: 4,
-    completed: false
-};
-
-// CHECK VOLTAGE
-function checkVoltage() {
     updateVoltage();
 
-    const differenceA = Math.abs(motorA.voltage - targetVoltageA);
-    const differenceB = Math.abs(motorB.voltage - targetVoltageB);
+    ctx.fillStyle = "#38253c";
+    ctx.fillRect(300, 135, 300, 100);
 
-    if (differenceA <= 0.5 && differenceB <= 0.5) {
-        level1Objective.completed = true;
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "bold 21px Arial";
+    ctx.textAlign = "center";
 
-        currentLevel = 2;
-        gameOver = false;
+    ctx.fillText(
+        "Motor A: " + motorA.voltage.toFixed(1) + " V",
+        450,
+        175
+    );
 
-        document.getElementById("level").textContent = currentLevel;
-
-        shuttle.x = 220;
-        shuttle.y = 230;
-
-        lastBarrierChange = Date.now();
-
-        document.getElementById("message").textContent =
-            "Level 1 Completed! Welcome to Level 2. Avoid barriers and tangled threads!";
-    } else {
-        document.getElementById("message").textContent =
-            "Not correct! Adjust the wiper and try again.";
-    }
+    ctx.fillText(
+        "Motor B: " + motorB.voltage.toFixed(1) + " V",
+        450,
+        210
+    );
 }
 
-// KEYBOARD CONTROLS
-const keys = {};
+// ----------------------------------
+// LEVEL 2 - LOOM SHUTTLE
+// ----------------------------------
 
-document.addEventListener("keydown", function(event) {
-    const key = event.key.toLowerCase();
-    keys[key] = true;
+function drawLevelTwo() {
+    drawBackground();
 
-    if (["arrowup", "arrowdown", "arrowleft", "arrowright"].includes(key)) {
-        event.preventDefault();
+    drawText("LEVEL 2 - COLLECT ALL 5 NODES", 450, 40, 24, "#593b2d");
+
+    // Loom frame
+    ctx.fillStyle = "#81512f";
+    ctx.fillRect(40, 65, 820, 12);
+    ctx.fillRect(40, 465, 820, 12);
+    ctx.fillRect(40, 65, 12, 412);
+    ctx.fillRect(848, 65, 12, 412);
+
+    // Vertical threads
+    ctx.strokeStyle = "rgba(110, 65, 35, 0.35)";
+    ctx.lineWidth = 2;
+
+    for (let x = 70; x < 850; x += 25) {
+        ctx.beginPath();
+        ctx.moveTo(x, 78);
+        ctx.lineTo(x, 465);
+        ctx.stroke();
     }
-});
 
-document.addEventListener("keyup", function(event) {
-    keys[event.key.toLowerCase()] = false;
-});
+    // Nodes
+    nodes.forEach(function(node) {
+        if (!node.collected) {
+            ctx.fillStyle = "#facc15";
+            ctx.beginPath();
+            ctx.arc(node.x, node.y, 14, 0, Math.PI * 2);
+            ctx.fill();
 
-// MOVE SHUTTLE
-function moveShuttle() {
-    if (keys["arrowleft"] || keys["a"]) shuttle.x -= 5;
-    if (keys["arrowright"] || keys["d"]) shuttle.x += 5;
-    if (keys["arrowup"] || keys["w"]) shuttle.y -= 5;
-    if (keys["arrowdown"] || keys["s"]) shuttle.y += 5;
+            ctx.strokeStyle = "#8a5b00";
+            ctx.lineWidth = 3;
+            ctx.stroke();
 
-    shuttle.x = Math.max(200, Math.min(635, shuttle.x));
-    shuttle.y = Math.max(225, Math.min(363, shuttle.y));
+            drawText("★", node.x, node.y + 6, 16, "#593b2d");
+        }
+    });
+
+    // Barriers
+    barriers.forEach(function(barrier) {
+        ctx.fillStyle = "#b23b35";
+        ctx.fillRect(
+            barrier.x,
+            barrier.y,
+            barrier.width,
+            barrier.height
+        );
+
+        ctx.strokeStyle = "#70221e";
+        ctx.lineWidth = 3;
+        ctx.strokeRect(
+            barrier.x,
+            barrier.y,
+            barrier.width,
+            barrier.height
+        );
+    });
+
+    // Tangled threads
+    tangledThreads.forEach(function(thread) {
+        ctx.fillStyle = "#603a75";
+        ctx.fillRect(
+            thread.x,
+            thread.y,
+            thread.width,
+            thread.height
+        );
+
+        ctx.strokeStyle = "#351c48";
+        ctx.lineWidth = 3;
+        ctx.strokeRect(
+            thread.x,
+            thread.y,
+            thread.width,
+            thread.height
+        );
+
+        ctx.strokeStyle = "#f4d7ff";
+        ctx.lineWidth = 2;
+
+        ctx.beginPath();
+        ctx.moveTo(thread.x, thread.y);
+        ctx.lineTo(
+            thread.x + thread.width,
+            thread.y + thread.height
+        );
+        ctx.stroke();
+    });
+
+    // Shuttle
+    ctx.fillStyle = "#1769aa";
+    ctx.fillRect(
+        shuttle.x,
+        shuttle.y,
+        shuttle.width,
+        shuttle.height
+    );
+
+    ctx.strokeStyle = "#083d68";
+    ctx.lineWidth = 3;
+    ctx.strokeRect(
+        shuttle.x,
+        shuttle.y,
+        shuttle.width,
+        shuttle.height
+    );
+
+    drawText("SHUTTLE", shuttle.x + 14, shuttle.y - 10, 12, "#593b2d");
+
+    const collectedCount = nodes.filter(function(node) {
+        return node.collected;
+    }).length;
+
+    drawText(
+        "Nodes Collected: " + collectedCount + " / 5",
+        450,
+        495,
+        17,
+        "#593b2d"
+    );
 }
 
-// MOVE WIPER WITH J AND L
+// ----------------------------------
+// MOVE WIPER
+// ----------------------------------
+
 function moveWiper() {
     if (keys["j"]) {
         wiper.x -= wiper.speed;
@@ -477,167 +378,365 @@ function moveWiper() {
         wiper.x += wiper.speed;
     }
 
-    wiper.x = Math.max(270, Math.min(630, wiper.x));
+    wiper.x = Math.max(
+        potentiometer.nodeA,
+        Math.min(potentiometer.nodeB, wiper.x)
+    );
 
-    // Exact target position for 8V and 4V
-    if (Math.abs(wiper.x - 390) <= 1) {
-        wiper.x = 390;
-    }
+    updateVoltage();
 }
 
-// THREAD COLLISION
-function checkThreadCollision() {
-    if (currentLevel !== 2 || gameOver) return;
+// ----------------------------------
+// MOVE SHUTTLE
+// ----------------------------------
 
-    tangledThreads.forEach(function(thread) {
-        const collision =
-            shuttle.x < thread.x + thread.width &&
-            shuttle.x + shuttle.width > thread.x &&
-            shuttle.y < thread.y + thread.height &&
-            shuttle.y + shuttle.height > thread.y;
+function moveShuttle() {
+    let dx = 0;
+    let dy = 0;
 
-        if (collision) {
-            gameOver = true;
-            document.getElementById("message").textContent =
-                "Game Over! Shuttle touched a tangled thread. Press RESTART.";
+    if (keys["arrowleft"] || keys["a"]) dx -= 1;
+    if (keys["arrowright"] || keys["d"]) dx += 1;
+    if (keys["arrowup"] || keys["w"]) dy -= 1;
+    if (keys["arrowdown"] || keys["s"]) dy += 1;
+
+    if (dx !== 0 && dy !== 0) {
+        dx *= 0.707;
+        dy *= 0.707;
+    }
+
+    shuttle.x += dx * shuttle.speed;
+    shuttle.y += dy * shuttle.speed;
+
+    shuttle.x = Math.max(
+        52,
+        Math.min(gameWidth - shuttle.width - 52, shuttle.x)
+    );
+
+    shuttle.y = Math.max(
+        78,
+        Math.min(gameHeight - shuttle.height - 35, shuttle.y)
+    );
+}
+
+// ----------------------------------
+// NODE COLLECTION
+// ----------------------------------
+
+function checkNodeCollection() {
+    nodes.forEach(function(node) {
+        if (node.collected) return;
+
+        const centerX = shuttle.x + shuttle.width / 2;
+        const centerY = shuttle.y + shuttle.height / 2;
+
+        const dx = centerX - node.x;
+        const dy = centerY - node.y;
+
+        const distance = Math.sqrt(dx * dx + dy * dy);
+
+        if (distance < 25) {
+            node.collected = true;
+            score += 10;
+            scoreElement.textContent = score;
+
+            messageElement.textContent = "Great! You collected a node!";
         }
     });
+
+    const allCollected = nodes.every(function(node) {
+        return node.collected;
+    });
+
+    if (allCollected && !gameWon) {
+        gameWon = true;
+        gameOver = true;
+
+        score += 50;
+        scoreElement.textContent = score;
+
+        messageElement.textContent = "Congratulations! You completed the Loom Game!";
+    }
 }
 
-// MOUSE CONTROLS FOR SHUTTLE
-let isDragging = false;
+// ----------------------------------
+// COLLISION DETECTION
+// ----------------------------------
 
-function getMousePosition(event) {
-    const rect = canvas.getBoundingClientRect();
-
-    return {
-        x: (event.clientX - rect.left) * (canvas.width / rect.width),
-        y: (event.clientY - rect.top) * (canvas.height / rect.height)
-    };
+function rectanglesOverlap(a, b) {
+    return (
+        a.x < b.x + b.width &&
+        a.x + a.width > b.x &&
+        a.y < b.y + b.height &&
+        a.y + a.height > b.y
+    );
 }
 
-canvas.addEventListener("pointerdown", function(event) {
+function checkCollision() {
+    for (let barrier of barriers) {
+        if (rectanglesOverlap(shuttle, barrier)) {
+            endGame("You hit a barrier!");
+            return;
+        }
+    }
+
+    for (let thread of tangledThreads) {
+        if (rectanglesOverlap(shuttle, thread)) {
+            endGame("You touched tangled threads!");
+            return;
+        }
+    }
+}
+
+// ----------------------------------
+// END GAME
+// ----------------------------------
+
+function endGame(message) {
+    if (gameOver) return;
+
+    gameOver = true;
+    gameWon = false;
+
+    messageElement.textContent = message;
+}
+
+// ----------------------------------
+// VOLTAGE CHECK BUTTON
+// ----------------------------------
+
+function checkVoltage() {
+    if (!gameStarted) {
+        messageElement.textContent = "First click START GAME!";
+        return;
+    }
+
+    if (gameOver) return;
+
+    if (currentLevel !== 1) {
+        messageElement.textContent = "Level 2 is already unlocked!";
+        return;
+    }
+
+    updateVoltage();
+
+    const differenceA = Math.abs(
+        motorA.voltage - targetVoltageA
+    );
+
+    const differenceB = Math.abs(
+        motorB.voltage - targetVoltageB
+    );
+
+    if (differenceA <= 0.5 && differenceB <= 0.5) {
+        currentLevel = 2;
+
+        levelElement.textContent = currentLevel;
+
+        score += 20;
+        scoreElement.textContent = score;
+
+        shuttle.x = 80;
+        shuttle.y = 250;
+
+        messageElement.textContent =
+            "Excellent! Level 1 completed. Collect all 5 nodes in Level 2!";
+
+        drawGame();
+    } else {
+        messageElement.textContent =
+            "Incorrect voltage! Adjust wiper until A = 8V and B = 4V.";
+    }
+}
+
+// ----------------------------------
+// TIMER
+// ----------------------------------
+
+function updateTimer(timestamp) {
+    if (timestamp - lastTimeUpdate >= 1000) {
+        timeLeft--;
+        timerElement.textContent = timeLeft;
+        lastTimeUpdate = timestamp;
+
+        if (timeLeft <= 0) {
+            timeLeft = 0;
+            timerElement.textContent = 0;
+            endGame("Time is over!");
+        }
+    }
+}
+
+// ----------------------------------
+// DRAW END SCREEN
+// ----------------------------------
+
+function drawEndScreen() {
+    ctx.fillStyle = "rgba(20, 15, 25, 0.85)";
+    ctx.fillRect(0, 0, gameWidth, gameHeight);
+
+    if (gameWon) {
+        drawText("YOU WIN!", 450, 220, 55, "#ffe066");
+        drawText("All 5 nodes collected!", 450, 270, 25, "#ffffff");
+    } else {
+        drawText("YOU LOSE!", 450, 220, 55, "#ff7777");
+        drawText("Better luck next time!", 450, 270, 25, "#ffffff");
+    }
+
+    drawText("Click RESTART to play again", 450, 330, 20, "#ffffff");
+}
+
+// ----------------------------------
+// DRAW GAME
+// ----------------------------------
+
+function drawGame() {
+    if (currentLevel === 1) {
+        drawLevelOne();
+    } else {
+        drawLevelTwo();
+    }
+
+    if (gameOver) {
+        drawEndScreen();
+    }
+}
+
+// ----------------------------------
+// GAME LOOP
+// ----------------------------------
+
+function gameLoop(timestamp) {
     if (!gameStarted || gameOver) return;
 
-    const mouse = getMousePosition(event);
+    updateTimer(timestamp);
 
-    if (
-        mouse.x >= shuttle.x &&
-        mouse.x <= shuttle.x + shuttle.width &&
-        mouse.y >= shuttle.y &&
-        mouse.y <= shuttle.y + shuttle.height
-    ) {
-        isDragging = true;
-        canvas.setPointerCapture(event.pointerId);
+    if (gameOver) {
+        drawGame();
+        return;
+    }
+
+    if (currentLevel === 1) {
+        moveWiper();
+    } else {
+        moveShuttle();
+        checkNodeCollection();
+
+        if (!gameOver) {
+            checkCollision();
+        }
+    }
+
+    drawGame();
+
+    if (!gameOver) {
+        animationId = requestAnimationFrame(gameLoop);
+    }
+}
+
+// ----------------------------------
+// START GAME
+// ----------------------------------
+
+startButton.addEventListener("click", function() {
+    if (gameStarted && !gameOver) {
+        messageElement.textContent = "Game is already running!";
+        return;
+    }
+
+    if (gameOver) {
+        messageElement.textContent = "Click RESTART to play again!";
+        return;
+    }
+
+    if (!gameStarted) {
+        gameStarted = true;
+        lastTimeUpdate = 0;
+
+        messageElement.textContent =
+            "Game started! Use J and L to adjust the wiper.";
+
+        animationId = requestAnimationFrame(gameLoop);
     }
 });
 
-canvas.addEventListener("pointermove", function(event) {
-    if (!isDragging) return;
+// ----------------------------------
+// CHECK BUTTON
+// ----------------------------------
 
-    const mouse = getMousePosition(event);
+checkButton.addEventListener("click", checkVoltage);
 
-    shuttle.x = mouse.x - shuttle.width / 2;
-    shuttle.y = mouse.y - shuttle.height / 2;
-
-    shuttle.x = Math.max(200, Math.min(635, shuttle.x));
-    shuttle.y = Math.max(225, Math.min(363, shuttle.y));
-});
-
-canvas.addEventListener("pointerup", function() {
-    isDragging = false;
-});
-
-canvas.addEventListener("pointercancel", function() {
-    isDragging = false;
-});
-
-// GAME LOOP
-function gameLoop() {
-    if (!gameStarted || gameOver) return;
-
-    moveShuttle();
-    moveWiper();
-    checkThreadCollision();
-    updateBarriers();
-    drawGame();
-
-    requestAnimationFrame(gameLoop);
-}
-
-// DRAW GAME
-function drawGame() {
-    drawBackground();
-    drawLevel2Layout();
-    drawLevel2Nodes();
-    drawBarriers();
-    drawTangledThreads();
-    drawTitle();
-    drawLoom();
-    drawMotors();
-    drawPotentiometer();
-    updateVoltage();
-    drawVoltage();
-    drawWiper();
-    drawShuttle();
-}
-
-// START BUTTON
-const startButton = document.getElementById("startBtn");
-
-startButton.addEventListener("click", function() {
-    if (gameStarted) return;
-
-    gameStarted = true;
-    gameOver = false;
-
-    document.getElementById("message").textContent =
-        "Use J and L keys to adjust the wiper. Target: A = 8V, B = 4V.";
-
-    gameLoop();
-});
-
-// RESTART BUTTON
-const restartButton = document.getElementById("restartBtn");
+// ----------------------------------
+// RESTART GAME
+// ----------------------------------
 
 restartButton.addEventListener("click", function() {
+    if (animationId !== null) {
+        cancelAnimationFrame(animationId);
+    }
+
     gameStarted = false;
     gameOver = false;
+    gameWon = false;
+
     score = 0;
     currentLevel = 1;
     timeLeft = 120;
 
-    shuttle.x = 400;
-    shuttle.y = 295;
+    lastTimeUpdate = 0;
+    animationId = null;
+
     wiper.x = 450;
 
-    level1Objective.completed = false;
+    motorA.voltage = 6;
+    motorB.voltage = 6;
 
-    document.getElementById("score").textContent = score;
-    document.getElementById("level").textContent = currentLevel;
-    document.getElementById("timer").textContent = timeLeft;
+    shuttle.x = 80;
+    shuttle.y = 250;
 
-    document.getElementById("message").textContent =
+    nodes.forEach(function(node) {
+        node.collected = false;
+    });
+
+    for (let key in keys) {
+        keys[key] = false;
+    }
+
+    levelElement.textContent = 1;
+    scoreElement.textContent = 0;
+    timerElement.textContent = 120;
+
+    messageElement.textContent =
         "Press START GAME to begin weaving!";
 
     drawGame();
 });
 
-// CHECK BUTTON
-const checkButton = document.getElementById("checkBtn");
+// ----------------------------------
+// KEYBOARD EVENTS
+// ----------------------------------
 
-checkButton.addEventListener("click", function() {
-    if (!gameStarted || gameOver) return;
-    checkVoltage();
+document.addEventListener("keydown", function(event) {
+    const key = event.key.toLowerCase();
+
+    if (
+        key === "arrowup" ||
+        key === "arrowdown" ||
+        key === "arrowleft" ||
+        key === "arrowright"
+    ) {
+        event.preventDefault();
+    }
+
+    keys[key] = true;
 });
 
-// LEVEL 1 OBJECTIVE
-function showLevel1Objective() {
-    if (currentLevel === 1) {
-        document.getElementById("message").textContent =
-            "Level 1: Adjust the wiper to get Motor A = 8V and Motor B = 4V!";
-    }
-}
+document.addEventListener("keyup", function(event) {
+    const key = event.key.toLowerCase();
+    keys[key] = false;
+});
 
-// INITIAL SCREEN
+// ----------------------------------
+// INITIAL GAME SCREEN
+// ----------------------------------
+
 drawGame();
