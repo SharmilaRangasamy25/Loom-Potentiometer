@@ -250,6 +250,67 @@ function moveShuttle() {
     }
 }
 
+let isDragging = false;
+
+// Get mouse position on canvas
+function getMousePosition(event) {
+
+    const rect = canvas.getBoundingClientRect();
+
+    return {
+        x: (event.clientX - rect.left) * (canvas.width / rect.width),
+        y: (event.clientY - rect.top) * (canvas.height / rect.height)
+    };
+}
+
+// Start dragging shuttle
+canvas.addEventListener("pointerdown", function(event) {
+
+    if (!gameStarted || gameOver) {
+        return;
+    }
+
+    const mouse = getMousePosition(event);
+
+    if (
+        mouse.x >= shuttle.x &&
+        mouse.x <= shuttle.x + shuttle.width &&
+        mouse.y >= shuttle.y &&
+        mouse.y <= shuttle.y + shuttle.height
+    ) {
+        isDragging = true;
+        canvas.setPointerCapture(event.pointerId);
+    }
+});
+
+// Move shuttle using mouse
+canvas.addEventListener("pointermove", function(event) {
+
+    if (!isDragging) {
+        return;
+    }
+
+    const mouse = getMousePosition(event);
+
+    shuttle.x = mouse.x - shuttle.width / 2;
+    shuttle.y = mouse.y - shuttle.height / 2;
+
+    // Keep shuttle inside loom
+    shuttle.x = Math.max(200, Math.min(635, shuttle.x));
+    shuttle.y = Math.max(225, Math.min(363, shuttle.y));
+
+});
+
+// Stop dragging
+canvas.addEventListener("pointerup", function() {
+    isDragging = false;
+});
+
+canvas.addEventListener("pointercancel", function() {
+    isDragging = false;
+});
+
+
 // Continuous game loop
 function gameLoop() {
 
