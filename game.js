@@ -94,11 +94,65 @@ function drawTitle() {
         45
     );
 }
+function drawLoom() {
+
+    // Loom top wooden bar
+    ctx.fillStyle = "#75452f";
+    ctx.fillRect(180, 200, 540, 25);
+
+    // Loom bottom wooden bar
+    ctx.fillRect(180, 385, 540, 25);
+
+    // Left wooden support
+    ctx.fillRect(180, 200, 20, 210);
+
+    // Right wooden support
+    ctx.fillRect(700, 200, 20, 210);
+
+    // Vertical warp threads
+    const threadColors = [
+        "#d94b4b",
+        "#e6a23c",
+        "#39a9a1",
+        "#7545a5",
+        "#f1d15a"
+    ];
+
+    for (let i = 0; i < 25; i++) {
+
+        ctx.strokeStyle = threadColors[i % 5];
+        ctx.lineWidth = 3;
+
+        ctx.beginPath();
+        ctx.moveTo(210 + i * 20, 225);
+        ctx.lineTo(210 + i * 20, 385);
+        ctx.stroke();
+    }
+
+    // Horizontal weft threads
+    for (let i = 0; i < 10; i++) {
+
+        ctx.strokeStyle = "#b56d43";
+        ctx.lineWidth = 2;
+
+        ctx.beginPath();
+        ctx.moveTo(200, 240 + i * 15);
+        ctx.lineTo(700, 240 + i * 15);
+        ctx.stroke();
+    }
+
+    // Loom labels
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "bold 16px Arial";
+    ctx.textAlign = "center";
+    ctx.fillText("TAPESTRY LOOM", 450, 430);
+}
 
 // Draw game screen
 function drawGame() {
     drawBackground();
     drawTitle();
+    drawLoom();
 }
 
 // Start game button
