@@ -187,6 +187,56 @@ function drawShuttle() {
     ctx.lineWidth = 2;
     ctx.stroke();
 }
+
+const keys = {};
+
+document.addEventListener("keydown", function(event) {
+    keys[event.key] = true;
+});
+
+document.addEventListener("keyup", function(event) {
+    keys[event.key] = false;
+});
+
+// Shuttle movement settings
+const shuttleSpeed = 5;
+
+// Move shuttle
+function moveShuttle() {
+
+    if (keys["ArrowLeft"] || keys["a"]) {
+        shuttle.x -= shuttleSpeed;
+    }
+
+    if (keys["ArrowRight"] || keys["d"]) {
+        shuttle.x += shuttleSpeed;
+    }
+
+    if (keys["ArrowUp"] || keys["w"]) {
+        shuttle.y -= shuttleSpeed;
+    }
+
+    if (keys["ArrowDown"] || keys["s"]) {
+        shuttle.y += shuttleSpeed;
+    }
+
+    // Keep shuttle inside loom
+    if (shuttle.x < 200) {
+        shuttle.x = 200;
+    }
+
+    if (shuttle.x + shuttle.width > 700) {
+        shuttle.x = 700 - shuttle.width;
+    }
+
+    if (shuttle.y < 225) {
+        shuttle.y = 225;
+    }
+
+    if (shuttle.y + shuttle.height > 385) {
+        shuttle.y = 385 - shuttle.height;
+    }
+}
 // Draw game screen
 function drawGame() {
     drawBackground();
@@ -205,6 +255,8 @@ startButton.addEventListener("click", function() {
     document.getElementById("message").textContent =
         "Welcome to the Tapestry Weaving Loft!";
     
+    drawGame();
+    moveShuttle();
     drawGame();
 });
 
