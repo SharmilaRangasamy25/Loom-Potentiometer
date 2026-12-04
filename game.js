@@ -19,8 +19,68 @@ const backgroundColor = "#e9c99b";
 
 // Draw game background
 function drawBackground() {
-    ctx.fillStyle = backgroundColor;
+
+    // Main background
+    ctx.fillStyle = "#e9c99b";
     ctx.fillRect(0, 0, gameWidth, gameHeight);
+
+    // Wooden floor
+    ctx.fillStyle = "#9b6240";
+    ctx.fillRect(0, 440, gameWidth, 60);
+
+    // Floor lines
+    ctx.strokeStyle = "#75452f";
+    ctx.lineWidth = 3;
+
+    for (let x = 0; x < gameWidth; x += 100) {
+        ctx.beginPath();
+        ctx.moveTo(x, 440);
+        ctx.lineTo(x, 500);
+        ctx.stroke();
+    }
+
+    // Left wall decoration
+    ctx.fillStyle = "#75445d";
+    ctx.fillRect(20, 100, 100, 280);
+
+    // Decorative thread lines
+    for (let i = 0; i < 8; i++) {
+        ctx.strokeStyle = [
+            "#d94b4b",
+            "#e6a23c",
+            "#39a9a1",
+            "#7545a5"
+        ][i % 4];
+
+        ctx.lineWidth = 5;
+        ctx.beginPath();
+        ctx.moveTo(30 + i * 11, 110);
+        ctx.lineTo(30 + i * 11, 370);
+        ctx.stroke();
+    }
+
+    // Right wall decoration
+    ctx.fillStyle = "#75445d";
+    ctx.fillRect(780, 100, 100, 280);
+
+    // Window
+    ctx.fillStyle = "#8ac6cf";
+    ctx.fillRect(350, 80, 200, 100);
+
+    ctx.strokeStyle = "#75452f";
+    ctx.lineWidth = 8;
+    ctx.strokeRect(350, 80, 200, 100);
+
+    ctx.beginPath();
+    ctx.moveTo(450, 80);
+    ctx.lineTo(450, 180);
+    ctx.moveTo(350, 130);
+    ctx.lineTo(550, 130);
+    ctx.stroke();
+
+    // Window light
+    ctx.fillStyle = "rgba(255,255,255,0.2)";
+    ctx.fillRect(355, 85, 90, 40);
 }
 
 // Draw game title
