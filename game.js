@@ -410,21 +410,26 @@ const level1Objective = {
 function checkVoltage() {
     updateVoltage();
 
-    const message = document.getElementById("message");
+    const differenceA = Math.abs(motorA.voltage - targetVoltageA);
+    const differenceB = Math.abs(motorB.voltage - targetVoltageB);
 
-    if (
-        Math.abs(motorA.voltage - targetVoltageA) < 0.01 &&
-        Math.abs(motorB.voltage - targetVoltageB) < 0.01
-    ) {
+    if (differenceA <= 0.5 && differenceB <= 0.5) {
         level1Objective.completed = true;
-        gameOver = true;
-        score += 100;
 
-        document.getElementById("score").textContent = score;
-        message.textContent =
-            "Congratulations! Level 1 Completed! Motor A = 8V, Motor B = 4V!";
+        currentLevel = 2;
+        gameOver = false;
+
+        document.getElementById("level").textContent = currentLevel;
+
+        shuttle.x = 220;
+        shuttle.y = 230;
+
+        lastBarrierChange = Date.now();
+
+        document.getElementById("message").textContent =
+            "Level 1 Completed! Welcome to Level 2. Avoid barriers and tangled threads!";
     } else {
-        message.textContent =
+        document.getElementById("message").textContent =
             "Not correct! Adjust the wiper and try again.";
     }
 }
