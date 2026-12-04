@@ -148,11 +148,51 @@ function drawLoom() {
     ctx.fillText("TAPESTRY LOOM", 450, 430);
 }
 
+// Weaving shuttle properties
+const shuttle = {
+    x: 400,
+    y: 295,
+    width: 65,
+    height: 22,
+    color: "#8b4513"
+};
+
+// Draw weaving shuttle
+function drawShuttle() {
+
+    // Shuttle body
+    ctx.fillStyle = shuttle.color;
+
+    ctx.beginPath();
+    ctx.moveTo(shuttle.x, shuttle.y + 11);
+    ctx.lineTo(shuttle.x + 12, shuttle.y);
+    ctx.lineTo(shuttle.x + 53, shuttle.y);
+    ctx.lineTo(shuttle.x + 65, shuttle.y + 11);
+    ctx.lineTo(shuttle.x + 53, shuttle.y + 22);
+    ctx.lineTo(shuttle.x + 12, shuttle.y + 22);
+    ctx.closePath();
+    ctx.fill();
+
+    // Shuttle center
+    ctx.fillStyle = "#ffd27d";
+    ctx.fillRect(
+        shuttle.x + 20,
+        shuttle.y + 7,
+        25,
+        8
+    );
+
+    // Shuttle outline
+    ctx.strokeStyle = "#42251b";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+}
 // Draw game screen
 function drawGame() {
     drawBackground();
     drawTitle();
     drawLoom();
+    drawShuttle();
 }
 
 // Start game button
