@@ -441,24 +441,18 @@ function checkVoltage() {
         motorB.voltage - targetVoltageB
     );
 
+    
     if (differenceA <= 0.5 && differenceB <= 0.5) {
+    level1Objective.completed = true;
+    gameOver = true;
 
-        message.textContent =
-            "Perfect! Both motors have correct voltage!";
-
-        message.style.color = "#39d98a";
-
-        return true;
-
+    document.getElementById("message").textContent =
+        "Congratulations! Level 1 Completed!";
     } else {
-
-        message.textContent =
-            "Adjust the wiper! Motor A: 8V, Motor B: 4V";
-
-        message.style.color = "#ffcc66";
-
-        return false;
+     document.getElementById("message").textContent =
+        "Not correct! Adjust the wiper and try again.";
     }
+
 }
 
 const keys = {};
