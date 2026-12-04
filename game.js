@@ -188,6 +188,72 @@ function drawShuttle() {
     ctx.stroke();
 }
 
+// Potentiometer properties
+const potentiometer = {
+    x: 270,
+    y: 335,
+    width: 360,
+    height: 18,
+    nodeA: 270,
+    nodeB: 630
+};
+
+// Draw two-node potentiometer
+function drawPotentiometer() {
+
+    // Main potentiometer base
+    ctx.fillStyle = "#4a3b32";
+    ctx.fillRect(
+        potentiometer.x,
+        potentiometer.y,
+        potentiometer.width,
+        potentiometer.height
+    );
+
+    // Resistance track
+    ctx.fillStyle = "#d6a45b";
+    ctx.fillRect(
+        potentiometer.x + 5,
+        potentiometer.y + 5,
+        potentiometer.width - 10,
+        8
+    );
+
+    // Node A
+    ctx.fillStyle = "#e74c3c";
+    ctx.beginPath();
+    ctx.arc(
+        potentiometer.nodeA,
+        potentiometer.y + 9,
+        10,
+        0,
+        Math.PI * 2
+    );
+    ctx.fill();
+
+    // Node B
+    ctx.fillStyle = "#3498db";
+    ctx.beginPath();
+    ctx.arc(
+        potentiometer.nodeB,
+        potentiometer.y + 9,
+        10,
+        0,
+        Math.PI * 2
+    );
+    ctx.fill();
+
+    // Node labels
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "bold 14px Arial";
+    ctx.textAlign = "center";
+
+    ctx.fillText("NODE A", potentiometer.nodeA, 325);
+    ctx.fillText("NODE B", potentiometer.nodeB, 325);
+
+    ctx.fillStyle = "#56334f";
+    ctx.fillText("TWO-NODE POTENTIOMETER", 450, 380);
+}
 
 const keys = {};
 
@@ -331,6 +397,7 @@ function drawGame() {
     drawBackground();
     drawTitle();
     drawLoom();
+    drawPotentiometer();
     drawShuttle();
 }
 
