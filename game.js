@@ -255,6 +255,53 @@ function drawPotentiometer() {
     ctx.fillText("TWO-NODE POTENTIOMETER", 450, 380);
 }
 
+// Wiper contact properties
+const wiper = {
+    x: 450,
+    y: 344,
+    width: 24,
+    height: 35,
+    speed: 4
+};
+
+// Draw wiper contact
+function drawWiper() {
+
+    // Wiper stem
+    ctx.fillStyle = "#333333";
+    ctx.fillRect(
+        wiper.x - 3,
+        wiper.y - 18,
+        6,
+        22
+    );
+
+    // Wiper handle
+    ctx.fillStyle = "#f1c40f";
+    ctx.fillRect(
+        wiper.x - wiper.width / 2,
+        wiper.y,
+        wiper.width,
+        wiper.height
+    );
+
+    // Wiper border
+    ctx.strokeStyle = "#56334f";
+    ctx.lineWidth = 2;
+    ctx.strokeRect(
+        wiper.x - wiper.width / 2,
+        wiper.y,
+        wiper.width,
+        wiper.height
+    );
+
+    // Wiper label
+    ctx.fillStyle = "#56334f";
+    ctx.font = "bold 13px Arial";
+    ctx.textAlign = "center";
+    ctx.fillText("WIPER", wiper.x, 405);
+}
+
 const keys = {};
 
 document.addEventListener("keydown", function(event) {
@@ -398,6 +445,7 @@ function drawGame() {
     drawTitle();
     drawLoom();
     drawPotentiometer();
+    drawWiper();
     drawShuttle();
 }
 
